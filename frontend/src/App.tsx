@@ -25,11 +25,37 @@ function shuffle<T>(values: readonly T[]): T[] {
 
 function speak(text: string, enabled: boolean) {
   if (!enabled || !('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'uk-UA'
-  utterance.rate = 0.9
-  window.speechSynthesis.speak(utterance)
+
+  const synthesis = window.speechSynthesis
+  const play = () => {
+    const voices = synthesis.getVoices()
+    const voice = voices.find(({ lang }) => lang.toLowerCase().startsWith('uk'))
+      ?? voices.find(({ lang }) => lang.toLowerCase().startsWith('ru'))
+      ?? voices[0]
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = voice?.lang ?? 'ru-RU'
+    if (voice) utterance.voice = voice
+    utterance.rate = 0.9
+    utterance.volume = 1
+    synthesis.cancel()
+    synthesis.resume()
+    window.setTimeout(() => synthesis.speak(utterance), 50)
+  }
+
+  if (synthesis.getVoices().length === 0) {
+    let retried = false
+    const retry = () => {
+      if (retried) return
+      retried = true
+      synthesis.removeEventListener('voiceschanged', retry)
+      play()
+    }
+    synthesis.addEventListener('voiceschanged', retry)
+    window.setTimeout(retry, 700)
+    return
+  }
+
+  play()
 }
 
 function App() {
@@ -57,23 +83,6 @@ function App() {
   useEffect(() => {
     if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel()
   }, [soundEnabled])
-
-  useEffect(() => {
-    if (screen !== 'game' || feedback?.kind !== 'correct') return
-    const timeout = window.setTimeout(() => {
-      if (roundIndex + 1 >= rounds.length) {
-        setScreen('result')
-      } else if (suggestion) {
-        setShowSuggestion(true)
-      } else {
-        setFeedback(null)
-        setSelectedWrongId(null)
-        setRoundHadMistake(false)
-        setRoundIndex((index) => index + 1)
-      }
-    }, 1100)
-    return () => window.clearTimeout(timeout)
-  }, [feedback, roundIndex, rounds.length, screen, suggestion])
 
   const startGame = (level: Difficulty = difficulty) => {
     const availableTasks = shuffle(gameTasks.filter((task) => task.difficulty === level))
@@ -138,6 +147,19 @@ function App() {
     setSelectedWrongId(null)
     setRoundHadMistake(false)
     setRoundIndex((index) => index + 1)
+  }
+
+  const continueToNextRound = () => {
+    if (roundIndex + 1 >= rounds.length) {
+      setScreen('result')
+    } else if (suggestion) {
+      setShowSuggestion(true)
+    } else {
+      setFeedback(null)
+      setSelectedWrongId(null)
+      setRoundHadMistake(false)
+      setRoundIndex((index) => index + 1)
+    }
   }
 
   const goHome = () => {
@@ -249,6 +271,11 @@ function App() {
               </>
             ) : <span>Торкнись картинки, яка не підходить</span>}
           </div>
+          {feedback?.kind === 'correct' && !showSuggestion && (
+            <button className="primary-button next-button" type="button" onClick={continueToNextRound}>
+              Далі <span aria-hidden="true">→</span>
+            </button>
+          )}
           <p className="gentle-reminder">Тут можна помилятися — спробуй ще раз 😊</p>
 
           {showSuggestion && suggestion && (

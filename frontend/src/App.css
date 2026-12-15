@@ -529,6 +529,7 @@
 .feedback-correct { color: #3e7650; background: #edf7ee; }
 .feedback-wrong { color: #9a6641; background: #fff4e9; }
 .feedback-icon { flex: 0 0 auto; font-size: 19px; }
+.next-button { align-self: center; margin-top: 16px; }
 .gentle-reminder { margin: 11px 0 0; color: #a0a49f; font-size: 12px; text-align: center; }
 
 .dialog-backdrop {
