@@ -601,12 +601,16 @@
 .result-primary { width: min(100%, 320px); }
 
 .footer-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 18px 0 22px;
   color: #9aa39b;
   font-size: 12px;
   text-align: center;
 }
 .footer-note span { color: #e98d7e; }
+.footer-note .app-version { color: #b0b7b1; font-size: 11px; }
 
 @media (max-width: 380px) {
   .app-shell { width: min(100% - 24px, 560px); }

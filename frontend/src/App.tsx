@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { gameTasks, type Difficulty, type GameItem, type GameTask } from './content/tasks'
+import packageJson from '../package.json'
 import './App.css'
 
 type Screen = 'home' | 'game' | 'result'
@@ -314,7 +315,10 @@ function App() {
         </section>
       )}
 
-      <footer className="footer-note">З любов’ю до маленьких дослідників <span aria-hidden="true">♥</span></footer>
+      <footer className="footer-note">
+        <span>З любов’ю до маленьких дослідників <span aria-hidden="true">♥</span></span>
+        <span className="app-version">Версія {packageJson.version}</span>
+      </footer>
     </main>
   )
 }
