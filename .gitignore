@@ -1,0 +1,14 @@
+.vs/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
+.env
+.env.*
+!.env.example
+**/secrets.json
