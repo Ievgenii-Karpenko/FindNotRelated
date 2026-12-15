@@ -1,14 +1,35 @@
+# Visual Studio
 .vs/
-**/bin/
-**/obj/
-**/node_modules/
-**/dist/
-*.user
 *.suo
+*.user
 *.userosscache
 *.sln.docstates
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Node.js / Vite
+**/node_modules/
+**/dist/
+**/.vite/
+coverage/
+.npm/
+*.tsbuildinfo
+
+# Logs and local caches
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment and secrets
 .env
 .env.*
 !.env.example
 **/secrets.json
+
+# Operating-system files
+.DS_Store
+Thumbs.db
