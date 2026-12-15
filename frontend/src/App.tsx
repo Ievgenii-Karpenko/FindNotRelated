@@ -40,20 +40,7 @@ function speak(text: string, enabled: boolean) {
     utterance.volume = 1
     synthesis.cancel()
     synthesis.resume()
-    window.setTimeout(() => synthesis.speak(utterance), 50)
-  }
-
-  if (synthesis.getVoices().length === 0) {
-    let retried = false
-    const retry = () => {
-      if (retried) return
-      retried = true
-      synthesis.removeEventListener('voiceschanged', retry)
-      play()
-    }
-    synthesis.addEventListener('voiceschanged', retry)
-    window.setTimeout(retry, 700)
-    return
+    synthesis.speak(utterance)
   }
 
   play()
