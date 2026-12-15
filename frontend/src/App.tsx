@@ -24,26 +24,21 @@ function shuffle<T>(values: readonly T[]): T[] {
   return result
 }
 
-function speak(text: string, enabled: boolean) {
-  if (!enabled || !('speechSynthesis' in window)) return
+let activeAudio: HTMLAudioElement | null = null
 
-  const synthesis = window.speechSynthesis
-  const play = () => {
-    const voices = synthesis.getVoices()
-    const voice = voices.find(({ lang }) => lang.toLowerCase().startsWith('uk'))
-      ?? voices.find(({ lang }) => lang.toLowerCase().startsWith('ru'))
-      ?? voices[0]
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = voice?.lang ?? 'ru-RU'
-    if (voice) utterance.voice = voice
-    utterance.rate = 0.9
-    utterance.volume = 1
-    synthesis.cancel()
-    synthesis.resume()
-    synthesis.speak(utterance)
-  }
+function stopAudio() {
+  activeAudio?.pause()
+  activeAudio = null
+}
 
-  play()
+function playAudio(fileName: string, enabled: boolean) {
+  if (!enabled) return
+  stopAudio()
+  activeAudio = new Audio(`/audio/${fileName}`)
+  activeAudio.volume = 1
+  void activeAudio.play().catch((error: unknown) => {
+    console.error(`Unable to play audio file ${fileName}`, error)
+  })
 }
 
 function App() {
@@ -65,11 +60,11 @@ function App() {
   const currentTask = currentRound?.task
 
   useEffect(() => {
-    if (screen === 'game' && currentTask) speak(currentTask.question, soundEnabled)
-  }, [currentTask, screen, soundEnabled])
+    if (screen === 'game' && currentTask) playAudio(`question-${currentTask.id}.mp3`, soundEnabled)
+  }, [currentTask, screen])
 
   useEffect(() => {
-    if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+    if (!soundEnabled) stopAudio()
   }, [soundEnabled])
 
   const startGame = (level: Difficulty = difficulty) => {
@@ -103,7 +98,7 @@ function App() {
       if (misses >= 3 && difficulty > 1) {
         setSuggestion({ difficulty: (difficulty - 1) as Difficulty, direction: 'down' })
       }
-      speak('Майже! Спробуй ще раз.', soundEnabled)
+      playAudio('try-again.mp3', soundEnabled)
       return
     }
 
@@ -113,7 +108,7 @@ function App() {
     setRecentResults(nextResults)
     setConsecutiveMisses(0)
     setFeedback({ kind: 'correct', message: currentTask.explanation })
-    speak(`Правильно! ${currentTask.explanation}`, soundEnabled)
+    playAudio(`correct-${currentTask.id}.mp3`, soundEnabled)
 
     if (!suggestion && nextResults.length === 5 && nextResults.filter(Boolean).length >= 4 && difficulty < 3) {
       setSuggestion({ difficulty: (difficulty + 1) as Difficulty, direction: 'up' })
@@ -227,7 +222,7 @@ function App() {
               <p className="eyebrow">Подивись уважно</p>
               <h1>{currentTask.question}</h1>
             </div>
-            <button className="repeat-button" type="button" onClick={() => speak(currentTask.question, soundEnabled)} aria-label="Повторити запитання">
+            <button className="repeat-button" type="button" onClick={() => playAudio(`question-${currentTask.id}.mp3`, soundEnabled)} aria-label="Повторити запитання">
               <span aria-hidden="true">🔈</span>
             </button>
           </div>
